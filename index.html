@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AuditGuard AI | Compliance Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center">
+    <div class="max-w-xl w-full p-8 bg-slate-800 rounded-2xl shadow-2xl border border-slate-700">
+        <h1 class="text-3xl font-bold mb-2 text-blue-400">🛡️ AuditGuard AI</h1>
+        <p class="text-slate-400 mb-8">AI Compliance & Bias Detection Engine</p>
+
+        <div class="space-y-4">
+            <label class="block text-sm font-medium text-slate-300">Upload Loan Data (CSV)</label>
+            <input type="file" id="csvFile" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+            <button onclick="uploadFile()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold transition">Run Compliance Audit</button>
+        </div>
+
+        <div id="resultBox" class="mt-8 p-6 rounded-xl hidden border">
+            <h2 id="statusText" class="text-2xl font-bold mb-2"></h2>
+            <p id="scoreText" class="text-lg mb-1"></p>
+            <p id="detailsText" class="text-slate-400 text-sm"></p>
+        </div>
+    </div>
+
+    <script>
+        async function uploadFile() {
+            const fileInput = document.getElementById('csvFile');
+            if (!fileInput.files[0]) return alert("Please select a file");
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            const response = await fetch('/audit', { method: 'POST', body: formData });
+            const data = await response.json();
+
+            const box = document.getElementById('resultBox');
+            box.classList.remove('hidden', 'border-red-500', 'border-green-500');
+            box.classList.add(data.status === 'FAIL' ? 'border-red-500' : 'border-green-500');
+
+            document.getElementById('statusText').innerText = data.status === 'FAIL' ? '❌ AUDIT FAILED' : '✅ AUDIT PASSED';
+            document.getElementById('statusText').className = `text-2xl font-bold mb-2 ${data.status === 'FAIL' ? 'text-red-400' : 'text-green-400'}`;
+            document.getElementById('scoreText').innerText = `Compliance Score: ${data.score}/100`;
+            document.getElementById('detailsText').innerText = data.details;
+        }
+    </script>
+</body>
+</html>
